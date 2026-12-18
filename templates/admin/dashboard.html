@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% block title %}Overview{% endblock %}
+{% block body %}
+<h1>Overview</h1><p class="sub">Live numbers from the database.</p>
+<div class="grid g4">
+  <div class="card kpi"><b>{{ stats.users }}</b><span>users ({{ stats.active }} active)</span></div>
+  <div class="card kpi"><b>{{ stats.analyses }}</b><span>analyses run</span></div>
+  <div class="card kpi"><b>{{ stats.avg_match }}%</b><span>average role match</span></div>
+  <div class="card kpi"><b>{{ stats.storage_mb }} MB</b><span>resumes stored · avg score {{ stats.avg_ats }}</span></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>Sign-ups and analyses, last 14 days</h2><canvas id="c1" height="150"></canvas></div>
+  <div class="card"><h2>Most common skill gaps</h2><canvas id="c2" height="150"></canvas></div>
+  <div class="card"><h2>Most targeted roles</h2><canvas id="c3" height="150"></canvas></div>
+  <div class="card"><h2>Match score distribution</h2><canvas id="c4" height="150"></canvas></div>
+</div>
+<div class="card" style="margin-top:16px"><h2>Latest analyses</h2><div class="tw"><table><thead><tr><th>When</th><th>User</th><th>Role</th><th>Match</th><th></th></tr></thead><tbody>
+  {% for a in recent %}<tr><td>{{ a.created_at.strftime('%d %b %H:%M') }}</td><td>{{ a.user.name }}</td><td>{{ a.role.title if a.role else '-' }}</td><td>{{ a.match }}%</td><td><a href="{{ url_for('admin.analysis_view', aid=a.id) }}">View</a></td></tr>
+  {% else %}<tr><td colspan="5" style="color:var(--mute)">Nothing yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<script id="d" type="application/json">{{ data|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

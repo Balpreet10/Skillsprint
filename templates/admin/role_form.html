@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit' if role else 'New' }} role{% endblock %}
+{% block body %}
+<h1>{{ 'Edit ' ~ role.title if role else 'New role' }}</h1><p class="sub">Set how important each skill is: 3 core, 2 expected, 1 nice to have, or none.</p>
+<form method="post" class="card">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid g3">
+    <div><label for="title">Title</label><input id="title" name="title" required maxlength="80" value="{{ request.form.get('title', role.title if role else '') }}"></div>
+    <div><label for="icon">Short code</label><input id="icon" name="icon" maxlength="8" value="{{ request.form.get('icon', role.icon if role else '') }}"></div>
+    <div><label for="blurb">One line description</label><input id="blurb" name="blurb" maxlength="255" value="{{ request.form.get('blurb', role.blurb if role else '') }}"></div>
+  </div>
+  {% set ns = namespace(cat='') %}
+  {% for s in skills %}
+    {% if s.category != ns.cat %}{% if ns.cat %}</div>{% endif %}<div class="cat">{{ s.category }}</div><div class="wsel">{% set ns.cat = s.category %}{% endif %}
+    <div><label for="w_{{ s.id }}" style="margin:0;font-weight:500">{{ s.name }}</label>
+      <select id="w_{{ s.id }}" name="w_{{ s.id }}">{% for v, t in [(0,'None'),(1,'1 nice'),(2,'2 expected'),(3,'3 core')] %}<option value="{{ v }}" {{ 'selected' if weights.get(s.id, 0) == v }}>{{ t }}</option>{% endfor %}</select></div>
+  {% endfor %}{% if ns.cat %}</div>{% endif %}
+  <p style="margin-top:20px"><button class="btn">Save role</button> <a class="btn ghost" href="{{ url_for('admin.roles') }}">Cancel</a></p>
+</form>
+{% endblock %}

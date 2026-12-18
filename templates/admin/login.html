@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin sign in · SkillSprint</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head><body>
+<div class="login"><form class="card" method="post">
+  <h1>Admin console</h1><p class="sub">Staff only. This is separate from the learner site.</p>
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label for="email">Admin email</label><input id="email" name="email" type="email" required autocomplete="username">
+  <label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password">
+  <p><button class="btn" style="width:100%;margin-top:14px">Sign in</button></p>
+</form></div></body></html>

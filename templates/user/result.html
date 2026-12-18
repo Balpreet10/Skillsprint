@@ -1,0 +1,65 @@
+{% extends "user/base.html" %}
+{% block title %}{{ r.role_title }} analysis{% endblock %}
+{% block body %}
+<section style="padding-top:36px">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end">
+    <div><span class="tag">{{ a.created_at.strftime('%d %b %Y') }}</span>
+      <h1 style="font-size:clamp(28px,5vw,44px);margin-top:10px">{{ r.role_title }}</h1>
+      <p class="mute" style="margin:0">{{ r.grade }} · {{ r.skills_found }} skills detected · {{ a.words }} words</p></div>
+    <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn ghost sm" onclick="window.print()">Print / save PDF</button>
+      <a class="btn ghost sm" href="{{ url_for('user.download', aid=a.id) }}">Download resume</a>
+      <a class="btn sm" href="{{ url_for('user.analyze', role=a.role_id) }}">Analyse again</a>
+    </div>
+  </div>
+
+  <div class="score-row" style="margin-top:26px">
+    <div class="card ring-wrap">
+      <div class="ring" data-value="{{ a.match }}" id="matchRing"><svg viewBox="0 0 120 120" width="170" height="170"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#19d3c5"/></linearGradient></defs><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><b><span id="matchNum">0</span>%</b></div>
+      <h3>Role match</h3><p class="mute" style="margin:0">Skills you already show</p>
+    </div>
+    <div class="card ring-wrap">
+      <div class="ring" data-value="{{ a.ats }}" id="atsRing"><svg viewBox="0 0 120 120" width="170" height="170"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><b><span id="atsNum">0</span></b></div>
+      <h3>Resume quality</h3><p class="mute" style="margin:0">Out of 100</p>
+    </div>
+    <div class="card"><h3>Best-fit roles for your resume</h3>
+      {% for x in r.ranked %}<div class="rank"><b class="mute">{{ x.icon }}</b><div class="t"><i style="width:{{ x.match }}%"></i></div><span>{{ x.match }}%</span><span style="grid-column:2/4;margin-top:-6px;font-size:13px" class="mute">{{ x.title }}</span></div>{% endfor %}
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>Skill coverage by area</h3><canvas id="radar" height="260" aria-label="Radar chart of skill coverage by category" role="img"></canvas></div>
+    <div class="card">
+      <h3>What-if simulator</h3>
+      <p class="mute" style="margin-top:0">Tap a missing skill to see how your match would change if you learned it.</p>
+      <div class="sim"><div class="bar"><i id="simBar" style="width:{{ a.match }}%"></i></div><b id="simNum">{{ a.match }}%</b></div>
+      <div id="gapChips">{% for m in r.missing %}<button type="button" class="chip gap" aria-pressed="false" data-w="{{ m.weight }}">{{ m.name }}</button>{% endfor %}
+        {% if not r.missing %}<span class="mute">Nothing missing. You cover every skill for this role.</span>{% endif %}</div>
+      <h3 style="margin-top:20px">Skills you already show</h3>
+      <div>{% for m in r.matched %}<span class="chip ok">✓ {{ m.name }}</span>{% else %}<span class="mute">No role skills detected yet.</span>{% endfor %}</div>
+      {% if r.extra %}<h3 style="margin-top:20px">Bonus skills</h3><div>{% for n in r.extra %}<span class="chip extra">{{ n }}</span>{% endfor %}</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>Resume checklist</h3>
+      {% for c in r.ats.checks %}<div class="check"><span class="dot {{ 'y' if c.ok else 'n' }}">{{ '✓' if c.ok else '!' }}</span><div><b>{{ c.label }}</b> <span class="mute">{{ c.points }}/{{ c.max }}</span><div class="mute" style="font-size:14px">{{ c.note }}</div></div></div>{% endfor %}
+    </div>
+    <div class="card"><h3>Your learning roadmap</h3>
+      {% if r.roadmap %}
+      <p class="mute" style="margin-top:0">About 8 hours a week. Tick items as you finish them. Progress is saved.</p>
+      <div class="prog"><i id="progBar" style="width:0"></i></div>
+      <div class="timeline" id="road" data-url="{{ url_for('user.progress', aid=a.id) }}" data-done='{{ (a.done or [])|tojson }}'>
+        {% for s in r.roadmap %}<div class="step"><label><input type="checkbox" data-skill="{{ s.name }}"><span>{{ s.name }}</span></label>
+          <p>Week {{ s.week_start }}{% if s.week_end != s.week_start %}–{{ s.week_end }}{% endif %} · ~{{ s.hours }}h · {{ s.hint }}</p></div>{% endfor %}
+      </div>
+      {% else %}<p class="mute">No gaps to close. Apply to roles now.</p>{% endif %}
+    </div>
+  </div>
+</section>
+<script id="data" type="application/json">{{ {"cats": r.categories, "total": r.total_weight, "got": r.got_weight}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "user/base.html" %}
+{% block title %}New analysis{% endblock %}
+{% block body %}
+<section style="max-width:760px;margin:0 auto">
+  <h2>Analyse your resume</h2>
+  <p class="mute">Pick the job you want, then add your resume. Takes about two seconds.</p>
+  <form class="card" method="post" enctype="multipart/form-data" id="aform">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="role">Target role</label>
+    <select id="role" name="role_id" required>
+      <option value="">Choose a role…</option>
+      {% for r in roles %}<option value="{{ r.id }}" {{ 'selected' if picked == r.id }}>{{ r.title }}</option>{% endfor %}
+    </select>
+    <label style="margin-top:22px">Your resume</label>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="file">Upload file</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="text">Paste text</button>
+    </div>
+    <div id="p-file">
+      <label class="drop" id="drop" for="resume">
+        <input type="file" id="resume" name="resume" accept=".pdf,.docx,.txt">
+        <strong id="dropTitle">Drop your resume here or click to browse</strong>
+        <span class="mute" id="dropSub">PDF, DOCX or TXT · up to 5 MB</span>
+      </label>
+    </div>
+    <div id="p-text" hidden>
+      <textarea name="resume_text" placeholder="Paste your resume text here…" aria-label="Resume text"></textarea>
+    </div>
+    <p style="margin-top:22px"><button class="btn" id="go">Analyse resume</button></p>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/analyze.js') }}"></script>{% endblock %}

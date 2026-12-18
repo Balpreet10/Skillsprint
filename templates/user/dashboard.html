@@ -1,0 +1,29 @@
+{% extends "user/base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block body %}
+<section style="padding-top:36px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+    <div><h1 style="font-size:clamp(28px,5vw,42px)">Hi {{ current_user.name.split()[0] }}</h1><p class="mute" style="margin:0">Your progress across every resume version.</p></div>
+    <a class="btn" href="{{ url_for('user.analyze') }}">New analysis</a>
+  </div>
+  <div class="grid g3" style="margin-top:22px">
+    <div class="card stat"><b>{{ rows|length }}</b><span>analyses</span></div>
+    <div class="card stat"><b>{{ best }}%</b><span>best role match</span></div>
+    <div class="card stat"><b>{{ rows[0].ats if rows else 0 }}</b><span>latest resume score</span></div>
+  </div>
+  {% if trend|length > 1 %}<div class="card" style="margin-top:18px"><h3>Your score over time</h3><canvas id="trend" height="110" aria-label="Line chart of match and resume score over time" role="img"></canvas></div>{% endif %}
+  <div class="card" style="margin-top:18px"><h3>History</h3>
+    {% if rows %}<div class="tablewrap"><table><thead><tr><th>Date</th><th>Role</th><th>Match</th><th>Resume</th><th></th></tr></thead><tbody>
+      {% for a in rows %}<tr><td>{{ a.created_at.strftime('%d %b %Y') }}</td><td>{{ a.role.title if a.role else 'Removed role' }}</td><td>{{ a.match }}%</td><td>{{ a.ats }}</td>
+        <td style="text-align:right;white-space:nowrap"><a class="btn sm ghost" href="{{ url_for('user.result', aid=a.id) }}">Open</a>
+        <form method="post" action="{{ url_for('user.delete', aid=a.id) }}" style="display:inline" onsubmit="return confirm('Delete this analysis and its resume file?')">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">Delete</button></form></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="mute">No analyses yet. <a href="{{ url_for('user.analyze') }}">Run your first one.</a></p>{% endif %}
+  </div>
+</section>
+{% if trend|length > 1 %}<script id="trendData" type="application/json">{{ trend|tojson }}</script>{% endif %}
+{% endblock %}
+{% block scripts %}{% if trend|length > 1 %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endif %}{% endblock %}

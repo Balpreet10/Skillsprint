@@ -1,0 +1,5 @@
+{% extends "user/base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block body %}
+<div class="err"><b>{{ code }}</b><h2>{{ msg }}</h2><p><a class="btn" href="{{ url_for('user.home') }}">Back to home</a></p></div>
+{% endblock %}

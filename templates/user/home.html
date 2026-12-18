@@ -1,0 +1,36 @@
+{% extends "user/base.html" %}
+{% block title %}Close your skill gap{% endblock %}
+{% block body %}
+<div class="hero">
+  <span class="tag">AI resume and career-gap studio</span>
+  <h1 style="margin-top:18px">Know exactly what stands between you and <em>your dream role</em></h1>
+  <p>Upload your resume, pick a target job and get a match score, a skill gap map and a week by week learning plan in seconds.</p>
+  <div class="cta">
+    <a class="btn" href="{{ url_for('user.register') }}">Analyse my resume</a>
+    <a class="btn ghost" href="#explore">Explore roles</a>
+  </div>
+  <div class="stats">
+    <div class="card stat"><b data-count="{{ stats.users }}">0</b><span>learners</span></div>
+    <div class="card stat"><b data-count="{{ stats.analyses }}">0</b><span>resumes analysed</span></div>
+    <div class="card stat"><b data-count="{{ stats.roles }}">0</b><span>career roles</span></div>
+    <div class="card stat"><b data-count="{{ stats.skills }}">0</b><span>skills tracked</span></div>
+  </div>
+</div>
+
+<section class="steps">
+  <h2>How it works</h2>
+  <div class="grid g3">
+    <div class="card reveal"><b>1</b><h3>Upload</h3><p class="mute">Drop a PDF, DOCX or paste text. Your file is stored privately in your account.</p></div>
+    <div class="card reveal"><b>2</b><h3>Analyse</h3><p class="mute">Our NLP engine reads skills, sections, action verbs and measurable results.</p></div>
+    <div class="card reveal"><b>3</b><h3>Improve</h3><p class="mute">Try a what-if simulator, follow a weekly roadmap and watch your score climb.</p></div>
+  </div>
+</section>
+
+<section id="explore">
+  <h2>Explore what each role needs</h2>
+  <p class="mute">Tap a role to see its skills. More dots means more important.</p>
+  <div class="roles" id="roleChips" role="group" aria-label="Roles"></div>
+  <div class="card" id="roleDetail" aria-live="polite"><span class="mute">Loading roles…</span></div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}"></script>{% endblock %}

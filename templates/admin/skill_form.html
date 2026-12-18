@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit' if s else 'New' }} skill{% endblock %}
+{% block body %}
+<h1>{{ 'Edit ' ~ s.name if s else 'New skill' }}</h1><p class="sub">Used for matching resumes and for the learner roadmap.</p>
+<form method="post" class="card" style="max-width:620px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label for="name">Name</label><input id="name" name="name" required maxlength="60" value="{{ request.form.get('name', s.name if s else '') }}">
+  <label for="category">Category</label><input id="category" name="category" required maxlength="40" list="cats" value="{{ request.form.get('category', s.category if s else '') }}">
+  <datalist id="cats"><option>Programming</option><option>Web</option><option>Data &amp; AI</option><option>Cloud &amp; DevOps</option><option>Databases</option><option>Security</option><option>Tools</option><option>Soft Skills</option></datalist>
+  <label for="aliases">Aliases (comma separated)</label><input id="aliases" name="aliases" maxlength="255" value="{{ request.form.get('aliases', s.aliases if s else '') }}">
+  <label for="hours">Hours to learn the basics</label><input id="hours" name="hours" type="number" min="1" max="300" value="{{ request.form.get('hours', s.hours if s else 20) }}">
+  <label for="hint">What to build or study</label><input id="hint" name="hint" maxlength="255" value="{{ request.form.get('hint', s.hint if s else '') }}">
+  <p style="margin-top:20px"><button class="btn">Save skill</button> <a class="btn ghost" href="{{ url_for('admin.skills') }}">Cancel</a></p>
+</form>
+{% endblock %}

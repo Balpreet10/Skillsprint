@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{% block title %}Admin{% endblock %} · SkillSprint Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head><body>
+<div class="shell">
+  <aside class="side">
+    <div class="logo">SkillSprint<small>Admin console</small></div>
+    {% set ep = request.endpoint or '' %}
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'on' if ep=='admin.dashboard' }}">Overview</a>
+    <a href="{{ url_for('admin.analyses') }}" class="{{ 'on' if ep.startswith('admin.analys') }}">Analyses</a>
+    <a href="{{ url_for('admin.users') }}" class="{{ 'on' if ep.startswith('admin.user') }}">Users</a>
+    <a href="{{ url_for('admin.roles') }}" class="{{ 'on' if ep.startswith('admin.role') }}">Roles</a>
+    <a href="{{ url_for('admin.skills') }}" class="{{ 'on' if ep.startswith('admin.skill') }}">Skills</a>
+    <a href="{{ url_for('admin.export') }}">Export CSV</a>
+    <span class="grow"></span>
+    <form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button>Sign out</button></form>
+  </aside>
+  <main>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}">{{ m }}</div>{% endfor %}{% endwith %}
+    {% block body %}{% endblock %}
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+</body></html>

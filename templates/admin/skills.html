@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block title %}Skills{% endblock %}
+{% block body %}
+<div class="row" style="justify-content:space-between"><div><h1>Skills</h1><p class="sub" style="margin:0">The vocabulary the resume reader looks for. Aliases catch other spellings.</p></div><a class="btn" href="{{ url_for('admin.skill_edit') }}">New skill</a></div>
+<form class="row" method="get"><input name="q" placeholder="Search skills or categories" value="{{ q }}"><button class="btn ghost">Search</button></form>
+<div class="card"><div class="tw"><table><thead><tr><th>Skill</th><th>Category</th><th>Aliases</th><th>Hours</th><th></th></tr></thead><tbody>
+{% for s in skills %}<tr><td><b>{{ s.name }}</b></td><td><span class="pill">{{ s.category }}</span></td><td style="color:var(--mute)">{{ s.aliases }}</td><td>{{ s.hours }}</td>
+<td style="white-space:nowrap;text-align:right"><a class="btn sm ghost" href="{{ url_for('admin.skill_edit', sid=s.id) }}">Edit</a>
+<form method="post" action="{{ url_for('admin.skill_delete', sid=s.id) }}" style="display:inline" onsubmit="return confirm('Delete this skill from every role?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="5" style="color:var(--mute)">No skills match.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

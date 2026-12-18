@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block title %}Users{% endblock %}
+{% block body %}
+<h1>Users</h1><p class="sub">{{ users|length }} registered learners.</p>
+<form class="row" method="get"><input name="q" placeholder="Search name or email" value="{{ q }}"><button class="btn ghost">Search</button></form>
+<div class="card"><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Analyses</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td><b>{{ u.name }}</b></td><td>{{ u.email }}</td><td>{{ u.created_at.strftime('%d %b %Y') }}</td><td>{{ counts.get(u.id, 0) }}</td>
+<td><span class="pill {{ 'ok' if u.active else 'bad' }}">{{ 'Active' if u.active else 'Disabled' }}</span></td>
+<td style="white-space:nowrap;text-align:right">
+<form method="post" action="{{ url_for('admin.user_toggle', uid=u.id) }}" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm ghost">{{ 'Disable' if u.active else 'Enable' }}</button></form>
+<form method="post" action="{{ url_for('admin.user_delete', uid=u.id) }}" style="display:inline" onsubmit="return confirm('Delete this user and all of their resumes? This cannot be undone.')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6" style="color:var(--mute)">No users found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

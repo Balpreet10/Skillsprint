@@ -1,0 +1,12 @@
+{% extends "user/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block body %}
+<form class="card form" method="post">
+  <h2>Welcome back</h2>
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="email" value="{{ request.form.get('email','') }}">
+  <label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password">
+  <p style="margin-top:22px"><button class="btn" style="width:100%">Sign in</button></p>
+  <p class="mute" style="text-align:center">New here? <a href="{{ url_for('user.register') }}">Create an account</a></p>
+</form>
+{% endblock %}

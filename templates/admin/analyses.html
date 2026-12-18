@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block title %}Analyses{% endblock %}
+{% block body %}
+<h1>Analyses</h1><p class="sub">Every resume analysis, newest first.</p>
+<form class="row" method="get">
+  <select name="role" aria-label="Role"><option value="">All roles</option>{% for r in roles %}<option value="{{ r.id }}" {{ 'selected' if rid == r.id }}>{{ r.title }}</option>{% endfor %}</select>
+  <select name="max" aria-label="Match"><option value="">Any match</option><option value="34" {{ 'selected' if low == 34 }}>Under 35% (needs help)</option><option value="59" {{ 'selected' if low == 59 }}>Under 60%</option></select>
+  <button class="btn ghost">Filter</button><a class="btn ghost" href="{{ url_for('admin.export') }}">Export CSV</a>
+</form>
+<div class="card"><div class="tw"><table><thead><tr><th>When</th><th>User</th><th>Role</th><th>Match</th><th>Resume</th><th></th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ a.created_at.strftime('%d %b %Y %H:%M') }}</td><td>{{ a.user.name }}<div style="color:var(--mute);font-size:12px">{{ a.user.email }}</div></td><td>{{ a.role.title if a.role else '-' }}</td>
+<td><span class="pill {{ 'ok' if a.match >= 60 else ('warn' if a.match >= 35 else 'bad') }}">{{ a.match }}%</span></td><td>{{ a.ats }}</td>
+<td style="white-space:nowrap;text-align:right"><a class="btn sm ghost" href="{{ url_for('admin.analysis_view', aid=a.id) }}">View</a></td></tr>
+{% else %}<tr><td colspan="6" style="color:var(--mute)">No analyses match.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

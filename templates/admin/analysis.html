@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block title %}Analysis {{ a.id }}{% endblock %}
+{% block body %}
+<h1>{{ r.role_title }}</h1><p class="sub">{{ a.user.name }} · {{ a.user.email }} · {{ a.created_at.strftime('%d %b %Y %H:%M') }}</p>
+<div class="grid g4">
+  <div class="card kpi"><b>{{ a.match }}%</b><span>role match</span></div>
+  <div class="card kpi"><b>{{ a.ats }}</b><span>resume score</span></div>
+  <div class="card kpi"><b>{{ a.words }}</b><span>words</span></div>
+  <div class="card kpi"><b>{{ (a.done or [])|length }}/{{ r.missing|length }}</b><span>roadmap items done</span></div>
+</div>
+<div class="grid g2" style="margin-top:16px">
+  <div class="card"><h2>Skills found</h2>{% for m in r.matched %}<span class="pill ok" style="margin:2px">{{ m.name }}</span>{% else %}<span style="color:var(--mute)">None.</span>{% endfor %}</div>
+  <div class="card"><h2>Skill gaps</h2>{% for m in r.missing %}<span class="pill warn" style="margin:2px">{{ m.name }}</span>{% else %}<span style="color:var(--mute)">None.</span>{% endfor %}</div>
+</div>
+<div class="card" style="margin-top:16px"><h2>Resume checks</h2>{% for c in r.ats.checks %}<div style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="pill {{ 'ok' if c.ok else 'bad' }}">{{ c.points }}/{{ c.max }}</span> <b>{{ c.label }}</b> <span style="color:var(--mute)">{{ c.note }}</span></div>{% endfor %}</div>
+<p style="margin-top:16px"><a class="btn ghost" href="{{ url_for('admin.file_download', aid=a.id) }}">Download resume file</a>
+<a class="btn ghost" href="{{ url_for('admin.analyses') }}">Back</a>
+<form method="post" action="{{ url_for('admin.analysis_delete', aid=a.id) }}" style="display:inline" onsubmit="return confirm('Delete this analysis and its resume file?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger">Delete</button></form></p>
+{% endblock %}
